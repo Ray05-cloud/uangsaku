@@ -1,0 +1,13 @@
+{
+  "name": "uangsaku",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Catatan keuangan pribadi, satu file HTML, tanpa server dan tanpa database.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i css/tailwind.css.in -o css/tw.css --minify",
+    "serve": "python3 -m http.server 4174"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.16"
+  }
+}

@@ -1,0 +1,229 @@
+:root {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+a,
+button,
+select,
+input,
+textarea,
+label[for],
+summary {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled,
+select:disabled {
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 2px solid #fab440;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: rgba(250, 180, 64, 0.28);
+  color: #f8fafc;
+}
+
+/* Tautan lompat: hanya terlihat saat difokus keyboard, tapi ukurannya tetap
+   target 44px supaya tidak berubah bentuk saat muncul. */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 1rem;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  background: #07143f;
+  border: 2px solid #fab440;
+}
+
+/* Judul bagian: label kecil dengan garis pemisah, tanpa penanda dekoratif.
+   Emas hanya dipakai untuk angka uang, jadi judul tetap gading. */
+.rule-title {
+  display: block;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #22376f;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+/* Judul bagian dengan aksi di kanan: garis pemisah selebar konten,
+   jadi garisnya tidak berhenti di tengah kata. */
+.rule-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #22376f;
+}
+
+/* Satu kelas untuk semua kolom isian, supaya bentuknya tidak menyebar */
+.field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 10px;
+  border: 1px solid #5e74b8;
+  background: #152a66;
+  color: #f8fafc;
+  /* 16px: di bawah itu Safari iOS memperbesar halaman sendiri saat field difokus */
+  font-size: 1rem;
+}
+
+.field::placeholder {
+  color: #a8b2c4;
+}
+
+/* Field dengan awalan "Rp" di dalamnya. Ditulis terpisah dari .field karena
+   .field memakai shorthand `padding` yang menimpa padding-left dari Tailwind,
+   sehingga angka dan placeholder mulai tepat di dalam teks "Rp". */
+.field-awalan {
+  padding-left: 2.5rem;
+}
+
+.field:disabled {
+  opacity: 0.6;
+}
+
+/* Tombol sekunder: isian tipis dan garis yang jelas, bukan border menyatu latar */
+.btn-sekunder {
+  border-radius: 10px;
+  border: 1px solid #5e74b8;
+  background: #1b316f;
+  color: #f8fafc;
+}
+
+.btn-sekunder:hover {
+  background: #223c82;
+}
+
+/* Baris aksi di Pengaturan: label di atas, keterangan di bawah */
+.aksi {
+  display: flex;
+  min-height: 56px;
+  width: 100%;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 12px;
+  border: 1px solid #22376f;
+  background: #0e2050;
+  padding: 0.625rem 0.875rem;
+  text-align: left;
+}
+
+.aksi-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.aksi-sub {
+  font-size: 0.6875rem;
+  color: #a8b2c4;
+}
+
+/* Tab aktif: garis pendek di bawah label, bentuk penanda bukan cuma warna */
+.nav-tab {
+  position: relative;
+}
+
+.nav-tab[aria-current="page"] {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.nav-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  margin-left: -9px;
+  border-radius: 1px;
+  background: #f8fafc;
+}
+
+/* Saringan jenis transaksi: pilihan aktif ditandai permukaan lebih terang
+   dan tebal huruf, bukan isian emas, supaya emas tetap milik angka uang. */
+.filter-btn {
+  color: #a8b2c4;
+  font-weight: 500;
+}
+
+.filter-btn[aria-pressed="true"] {
+  background: #152a66;
+  color: #f8fafc;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px #5e74b8;
+}
+
+/* Baris grafik: garis putus di puncak jadi patokan tinggi, sumbu bawah
+   digambar dengan border. Tinggi batang diatur lewat style. */
+.batang {
+  width: 12px;
+  border-radius: 2px 2px 0 0;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+dialog::backdrop {
+  background: rgba(3, 7, 22, 0.72);
+}
+
+dialog {
+  max-height: 90svh;
+  overflow-y: auto;
+}
+
+/* Ikon kalender bawaan. `color-scheme: dark` di :root sudah membuat ikon ini
+   terang, jadi jangan di-invert: invert membuatnya abu gelap di atas field biru
+   dan praktis tak terlihat. Opacity saja supaya sedikit meredup. */
+dialog input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

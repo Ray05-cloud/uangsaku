@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07143F" />
+  <title>UangSaku - Catatan Keuangan Pribadi</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/tw.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body class="min-h-dvh bg-navy font-sans text-ivory antialiased">
+
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+  <header class="sticky top-0 z-20 bg-navy">
+    <div class="mx-auto max-w-md px-4 pb-4 pt-3">
+      <div class="flex items-center justify-between gap-3">
+        <h1 class="text-sm font-bold tracking-tight">UangSaku</h1>
+        <a id="linkPengaturan" href="#/pengaturan"
+           class="inline-flex min-h-[44px] items-center rounded-lg border border-line px-3 text-xs font-medium text-ivory">
+          Pengaturan
+        </a>
+      </div>
+      <p class="mt-2 text-[11px] text-muted">Saldo total</p>
+      <p id="totalSaldo" class="mt-0.5 text-3xl font-extrabold tabular-nums tracking-tight text-gold" data-ringkas="0"></p>
+      <p id="totalSaldoAsli" class="mt-1 break-all text-[11px] tabular-nums text-muted" hidden></p>
+    </div>
+  </header>
+
+  <main id="main" class="mx-auto max-w-md px-4 pb-[calc(4.75rem+env(safe-area-inset-bottom))] pt-1">
+
+    <div id="bannerGalat" role="alert" hidden
+         class="mb-4 rounded-lg border border-danger px-3 py-2 text-xs leading-relaxed text-danger"></div>
+
+    <!-- ============================ BERANDA ============================ -->
+    <section data-view="beranda" hidden aria-labelledby="judulBeranda">
+      <h2 id="judulBeranda" class="rule-title">Bulan ini</h2>
+
+      <dl class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+        <div class="flex items-baseline justify-between gap-3 px-4 py-3">
+          <dt class="text-[11px] text-muted">Masuk</dt>
+          <dd id="rPemasukan" class="text-[13px] font-semibold tabular-nums"></dd>
+        </div>
+        <div class="flex items-baseline justify-between gap-3 px-4 py-3">
+          <dt class="text-[11px] text-muted">Keluar</dt>
+          <dd id="rPengeluaran" class="text-[13px] font-semibold tabular-nums"></dd>
+        </div>
+        <div class="flex items-baseline justify-between gap-3 px-4 py-3">
+          <dt class="text-[11px] text-muted">Selisih</dt>
+          <dd id="rSelisih" class="text-[13px] font-semibold tabular-nums"></dd>
+        </div>
+      </dl>
+
+      <p id="rRasio" class="mt-3 text-[11px] text-muted"></p>
+
+      <h2 class="rule-title mt-8">Dompet</h2>
+      <ul id="daftarDompet" class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface"></ul>
+
+      <h2 class="rule-title mt-8">Enam bulan terakhir</h2>
+      <div class="mt-3 rounded-xl border border-line bg-surface p-4">
+        <div class="flex items-center gap-4 text-[11px] text-muted">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-[2px] bg-gold" aria-hidden="true"></span>Masuk
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="h-2 w-2 rounded-[2px] bg-irislight" aria-hidden="true"></span>Keluar
+          </span>
+        </div>
+        <div id="grafikTren" class="mt-4"></div>
+      </div>
+    </section>
+
+    <!-- =========================== TRANSAKSI =========================== -->
+    <section data-view="transaksi" hidden aria-labelledby="judulTransaksi">
+      <div class="rule-bar">
+        <h2 id="judulTransaksi" class="text-xs font-semibold text-ivory">Transaksi</h2>
+        <button id="btnTambah" type="button"
+                class="inline-flex min-h-[44px] items-center rounded-lg bg-gold px-4 text-xs font-bold text-navy">
+          Catat
+        </button>
+      </div>
+
+      <div id="filterTipe" role="group" aria-label="Saring menurut jenis transaksi"
+           class="mt-4 grid grid-cols-4 gap-1 rounded-lg border border-line bg-surface p-1">
+        <button type="button" data-filter="" aria-pressed="true" class="filter-btn min-h-[44px] rounded-md text-[11px]">Semua</button>
+        <button type="button" data-filter="pemasukan" aria-pressed="false" class="filter-btn min-h-[44px] rounded-md text-[11px]">Masuk</button>
+        <button type="button" data-filter="pengeluaran" aria-pressed="false" class="filter-btn min-h-[44px] rounded-md text-[11px]">Keluar</button>
+        <button type="button" data-filter="transfer" aria-pressed="false" class="filter-btn min-h-[44px] rounded-md text-[11px]">Transfer</button>
+      </div>
+
+      <ul id="daftarTransaksi" class="mt-4 divide-y divide-line"></ul>
+
+      <div id="kosongTransaksi" class="mt-4 rounded-xl border border-dashed border-line px-4 py-7 text-center" hidden>
+        <p id="kosongTransaksiJudul" class="text-sm font-semibold"></p>
+        <p id="kosongTransaksiIsi" class="mx-auto mt-1 max-w-[17rem] text-xs leading-relaxed text-muted"></p>
+      </div>
+    </section>
+
+    <!-- ============================ ANGGARAN =========================== -->
+    <section data-view="anggaran" hidden aria-labelledby="judulAnggaran">
+      <div class="rule-bar">
+        <h2 id="judulAnggaran" class="text-xs font-semibold text-ivory">Anggaran bulan ini</h2>
+        <button id="btnAturAnggaran" type="button"
+                class="inline-flex min-h-[44px] items-center rounded-lg bg-gold px-4 text-xs font-bold text-navy">
+          Atur
+        </button>
+      </div>
+      <p class="mt-3 text-[11px] leading-relaxed text-muted">Pemakaian dihitung dari transaksi pengeluaran bulan berjalan.</p>
+
+      <ul id="daftarAnggaran" class="mt-4 space-y-3"></ul>
+
+      <p id="kosongAnggaran" class="mt-4 rounded-xl border border-dashed border-line px-4 py-7 text-center text-xs leading-relaxed text-muted" hidden>
+        Belum ada batas anggaran. Tekan Atur untuk memberi batas pada satu kategori.
+      </p>
+    </section>
+
+    <!-- ============================ TABUNGAN =========================== -->
+    <section data-view="tabungan" hidden aria-labelledby="judulTabungan">
+      <div class="rule-bar">
+        <h2 id="judulTabungan" class="text-xs font-semibold text-ivory">Target tabungan</h2>
+        <button id="btnTargetBaru" type="button"
+                class="inline-flex min-h-[44px] items-center rounded-lg bg-gold px-4 text-xs font-bold text-navy">
+          Target
+        </button>
+      </div>
+      <p class="mt-3 text-[11px] leading-relaxed text-muted">Jumlah terkumpul dicatat terpisah dari saldo dompet.</p>
+
+      <ul id="daftarTabungan" class="mt-4 space-y-3"></ul>
+
+      <p id="kosongTabungan" class="mt-4 rounded-xl border border-dashed border-line px-4 py-7 text-center text-xs leading-relaxed text-muted" hidden>
+        Belum ada target tabungan. Tekan Target untuk membuat yang pertama.
+      </p>
+    </section>
+
+    <!-- =========================== PENGATURAN ========================== -->
+    <section data-view="pengaturan" hidden aria-labelledby="judulPengaturan">
+      <h2 id="judulPengaturan" class="rule-title">Data dan cadangan</h2>
+      <p class="mt-2 text-[11px] leading-relaxed text-muted">
+        Semua data tersimpan di browser ini, tidak di server mana pun. Unduh cadangan sebelum
+        membersihkan data browser atau berganti perangkat.
+      </p>
+
+      <div class="mt-4 space-y-2">
+        <button id="btnBackup" type="button" class="aksi">
+          <span class="aksi-label">Unduh cadangan</span>
+          <span class="aksi-sub">Berkas JSON berisi seluruh data</span>
+        </button>
+
+        <label for="fileRestore" class="aksi">
+          <span class="aksi-label">Pulihkan dari cadangan</span>
+          <span class="aksi-sub">Mengganti data yang ada sekarang</span>
+        </label>
+        <input id="fileRestore" type="file" accept=".json,application/json" class="sr-only" />
+
+        <button id="btnCsv" type="button" class="aksi">
+          <span class="aksi-label">Ekspor transaksi</span>
+          <span class="aksi-sub">Berkas CSV untuk bulan berjalan</span>
+        </button>
+      </div>
+
+      <h2 id="judulSaldoAwal" class="rule-title mt-8">Saldo awal dompet</h2>
+      <p class="mt-2 text-[11px] leading-relaxed text-muted">
+        Isi saldo yang sudah ada di dompet sebelum mulai mencatat. Saldo terkini dihitung dari angka ini
+        ditambah seluruh transaksi.
+      </p>
+      <ul id="daftarSaldoAwal" class="mt-3 divide-y divide-line rounded-xl border border-line bg-surface"></ul>
+
+      <h2 class="rule-title mt-8">Hapus data</h2>
+      <p class="mt-2 text-[11px] text-muted">Tindakan ini tidak bisa dibatalkan.</p>
+      <button id="btnReset" type="button"
+              class="mt-3 inline-flex min-h-[44px] w-full items-center justify-center rounded-lg border border-danger text-xs font-semibold text-danger">
+        Hapus semua data
+      </button>
+
+      <p id="infoPengaturan" class="mt-4 text-xs leading-relaxed text-ivory" role="status" aria-live="polite"></p>
+    </section>
+
+  </main>
+
+  <nav aria-label="Navigasi utama"
+       class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-navy pb-[env(safe-area-inset-bottom)]">
+    <ul class="mx-auto flex max-w-md">
+      <li class="flex-1">
+        <a href="#/beranda" data-nav="beranda"
+           class="nav-tab flex min-h-[56px] flex-col items-center justify-center text-[11px] text-muted">Beranda</a>
+      </li>
+      <li class="flex-1">
+        <a href="#/transaksi" data-nav="transaksi"
+           class="nav-tab flex min-h-[56px] flex-col items-center justify-center text-[11px] text-muted">Transaksi</a>
+      </li>
+      <li class="flex-1">
+        <a href="#/anggaran" data-nav="anggaran"
+           class="nav-tab flex min-h-[56px] flex-col items-center justify-center text-[11px] text-muted">Anggaran</a>
+      </li>
+      <li class="flex-1">
+        <a href="#/tabungan" data-nav="tabungan"
+           class="nav-tab flex min-h-[56px] flex-col items-center justify-center text-[11px] text-muted">Tabungan</a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- ===================== DIALOG TAMBAH TRANSAKSI ==================== -->
+  <dialog id="dialogTransaksi" aria-labelledby="judulDialog"
+          class="w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-ivory">
+    <form id="formTransaksi" class="p-4" novalidate>
+      <h2 id="judulDialog" class="text-base font-bold">Catat transaksi</h2>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="fTipe" class="block text-[11px] font-medium text-muted">Jenis</label>
+          <select id="fTipe" name="tipe" required class="field mt-1">
+            <option value="pengeluaran">Pengeluaran</option>
+            <option value="pemasukan">Pemasukan</option>
+            <option value="transfer">Transfer antar dompet</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="fNominal" class="block text-[11px] font-medium text-muted">Nominal</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-muted" aria-hidden="true">Rp</span>
+            <input id="fNominal" name="nominal" type="text" inputmode="numeric" required
+                   placeholder="25000" class="field field-awalan" />
+          </div>
+        </div>
+
+        <div id="wrapKategori">
+          <label for="fKategori" class="block text-[11px] font-medium text-muted">Kategori</label>
+          <input id="fKategori" name="kategori" type="text" list="daftarKategori"
+                 placeholder="Makan &amp; Minum" class="field mt-1" />
+          <datalist id="daftarKategori"></datalist>
+        </div>
+
+        <div>
+          <label for="fDompet" class="block text-[11px] font-medium text-muted">Dompet</label>
+          <select id="fDompet" name="dompet" required class="field mt-1"></select>
+        </div>
+
+        <div id="wrapTujuan" hidden>
+          <label for="fTujuan" class="block text-[11px] font-medium text-muted">Dompet tujuan</label>
+          <select id="fTujuan" name="dompetTujuan" class="field mt-1"></select>
+        </div>
+
+        <div>
+          <label for="fTanggal" class="block text-[11px] font-medium text-muted">Tanggal</label>
+          <input id="fTanggal" name="tanggal" type="date" required class="field mt-1" />
+        </div>
+
+        <div>
+          <label for="fCatatan" class="block text-[11px] font-medium text-muted">Catatan (opsional)</label>
+          <input id="fCatatan" name="catatan" type="text" placeholder="Makan siang" class="field mt-1" />
+        </div>
+      </div>
+
+      <p id="formError" class="mt-3 text-xs font-medium text-danger" role="alert"></p>
+
+      <div class="mt-5 flex gap-2">
+        <button id="btnBatal" type="button"
+                class="btn-sekunder min-h-[44px] flex-1 text-xs font-medium text-ivory">Batal</button>
+        <button type="submit"
+                class="min-h-[44px] flex-1 rounded-lg bg-gold text-xs font-bold text-navy">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ====================== DIALOG ATUR ANGGARAN ====================== -->
+  <dialog id="dialogAnggaran" aria-labelledby="judulDialogAnggaran"
+          class="w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-ivory">
+    <form id="formAnggaran" class="p-4" novalidate>
+      <h2 id="judulDialogAnggaran" class="text-base font-bold">Atur batas anggaran</h2>
+      <p class="mt-1 text-[11px] leading-relaxed text-muted">
+        Batas berlaku per kategori untuk bulan berjalan. Isi 0 untuk menghapus batas.
+      </p>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="aKategori" class="block text-[11px] font-medium text-muted">Kategori</label>
+          <input id="aKategori" name="kategori" type="text" list="daftarKategoriAnggaran" required
+                 placeholder="Makan &amp; Minum" class="field mt-1" />
+          <datalist id="daftarKategoriAnggaran"></datalist>
+        </div>
+
+        <div>
+          <label for="aBatas" class="block text-[11px] font-medium text-muted">Batas per bulan</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-muted" aria-hidden="true">Rp</span>
+            <input id="aBatas" name="batas" type="text" inputmode="numeric" required
+                   placeholder="600000" class="field field-awalan" />
+          </div>
+        </div>
+      </div>
+
+      <p id="anggaranError" class="mt-3 text-xs font-medium text-danger" role="alert"></p>
+
+      <div class="mt-5 flex gap-2">
+        <button id="btnBatalAnggaran" type="button"
+                class="btn-sekunder min-h-[44px] flex-1 text-xs font-medium text-ivory">Batal</button>
+        <button type="submit"
+                class="min-h-[44px] flex-1 rounded-lg bg-gold text-xs font-bold text-navy">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ======================= DIALOG TARGET TABUNGAN =================== -->
+  <dialog id="dialogTarget" aria-labelledby="judulDialogTarget"
+          class="w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-ivory">
+    <form id="formTarget" class="p-4" novalidate>
+      <h2 id="judulDialogTarget" class="text-base font-bold">Target tabungan baru</h2>
+      <p class="mt-1 text-[11px] leading-relaxed text-muted">
+        Terkumpul di sini terpisah dari saldo dompet, jadi tidak mengurangi uang yang bisa dipakai.
+      </p>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="tNama" class="block text-[11px] font-medium text-muted">Nama target</label>
+          <input id="tNama" name="nama" type="text" required maxlength="40"
+                 placeholder="Dana darurat" class="field mt-1" />
+        </div>
+
+        <div>
+          <label for="tTarget" class="block text-[11px] font-medium text-muted">Jumlah target</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-muted" aria-hidden="true">Rp</span>
+            <input id="tTarget" name="target" type="text" inputmode="numeric" required
+                   placeholder="10000000" class="field field-awalan" />
+          </div>
+        </div>
+
+        <div>
+          <label for="tTerkumpul" class="block text-[11px] font-medium text-muted">Sudah terkumpul (opsional)</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-muted" aria-hidden="true">Rp</span>
+            <input id="tTerkumpul" name="terkumpul" type="text" inputmode="numeric"
+                   placeholder="0" class="field field-awalan" />
+          </div>
+        </div>
+
+        <div>
+          <label for="tTenggat" class="block text-[11px] font-medium text-muted">Tenggat (opsional)</label>
+          <input id="tTenggat" name="tenggat" type="date" class="field mt-1" />
+        </div>
+      </div>
+
+      <p id="targetError" class="mt-3 text-xs font-medium text-danger" role="alert"></p>
+
+      <div class="mt-5 flex gap-2">
+        <button id="btnBatalTarget" type="button"
+                class="btn-sekunder min-h-[44px] flex-1 text-xs font-medium text-ivory">Batal</button>
+        <button type="submit"
+                class="min-h-[44px] flex-1 rounded-lg bg-gold text-xs font-bold text-navy">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ========================= DIALOG SETOR TABUNGAN ================== -->
+  <dialog id="dialogSetor" aria-labelledby="judulDialogSetor"
+          class="w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-ivory">
+    <form id="formSetor" class="p-4" novalidate>
+      <h2 id="judulDialogSetor" class="text-base font-bold">Setor tabungan</h2>
+      <p id="setorInfo" class="mt-1 text-[11px] leading-relaxed text-muted"></p>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="sNominal" class="block text-[11px] font-medium text-muted">Nominal setor</label>
+          <div class="relative mt-1">
+            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-muted" aria-hidden="true">Rp</span>
+            <input id="sNominal" name="nominal" type="text" inputmode="numeric" required
+                   placeholder="500000" class="field field-awalan" />
+          </div>
+        </div>
+
+        <div>
+          <label for="sDompet" class="block text-[11px] font-medium text-muted">Ambil dari dompet (opsional)</label>
+          <select id="sDompet" name="dompet" class="field mt-1">
+            <option value="">Tidak mencatat pengeluaran</option>
+          </select>
+          <p class="mt-1.5 text-[10px] leading-relaxed text-muted">
+            Kalau dipilih, uang di dompet ikut berkurang sebagai pengeluaran kategori Tabungan.
+          </p>
+        </div>
+      </div>
+
+      <p id="setorError" class="mt-3 text-xs font-medium text-danger" role="alert"></p>
+
+      <div class="mt-5 flex gap-2">
+        <button id="btnBatalSetor" type="button"
+                class="btn-sekunder min-h-[44px] flex-1 text-xs font-medium text-ivory">Batal</button>
+        <button type="submit"
+                class="min-h-[44px] flex-1 rounded-lg bg-gold text-xs font-bold text-navy">Setor</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ====================== DIALOG SALDO AWAL DOMPET ================== -->
+  <dialog id="dialogSaldo" aria-labelledby="judulDialogSaldo"
+          class="w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-ivory">
+    <form id="formSaldo" class="p-4" novalidate>
+      <h2 id="judulDialogSaldo" class="text-base font-bold">Saldo awal</h2>
+      <p id="saldoInfo" class="mt-1 text-[11px] leading-relaxed text-muted"></p>
+
+      <div class="mt-4">
+        <label for="saldoNominal" class="block text-[11px] font-medium text-muted">Saldo sebelum transaksi pertama</label>
+        <div class="relative mt-1">
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-medium text-muted" aria-hidden="true">Rp</span>
+          <input id="saldoNominal" name="saldo" type="text" inputmode="numeric" required
+                 placeholder="1500000" class="field field-awalan" />
+        </div>
+      </div>
+
+      <p id="saldoError" class="mt-3 text-xs font-medium text-danger" role="alert"></p>
+
+      <div class="mt-5 flex gap-2">
+        <button id="btnBatalSaldo" type="button"
+                class="btn-sekunder min-h-[44px] flex-1 text-xs font-medium text-ivory">Batal</button>
+        <button type="submit"
+                class="min-h-[44px] flex-1 rounded-lg bg-gold text-xs font-bold text-navy">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===================== DIALOG KONFIRMASI HAPUS ==================== -->
+  <!-- Satu dialog untuk ketiga aksi hapus (transaksi, target, semua data).
+       `window.confirm` bawaan browser tidak ikut tema, memblokir halaman,
+       dan tombolnya memakai bahasa browser, bukan bahasa aplikasi. -->
+  <dialog id="dialogHapus" aria-labelledby="judulDialogHapus" aria-describedby="pesanDialogHapus"
+          class="w-[min(28rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface p-0 text-ivory">
+    <div class="p-4">
+      <h2 id="judulDialogHapus" class="text-base font-bold">Hapus data?</h2>
+      <p id="pesanDialogHapus" class="mt-2 text-pretty text-xs leading-relaxed text-muted"></p>
+
+      <div class="mt-5 flex gap-2">
+        <button id="btnBatalHapus" type="button"
+                class="btn-sekunder min-h-[44px] flex-1 text-xs font-medium text-ivory">Batal</button>
+        <button id="btnKonfirmasiHapus" type="button"
+                class="min-h-[44px] flex-1 rounded-lg bg-danger text-xs font-bold text-navy">Hapus</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="js/core.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
