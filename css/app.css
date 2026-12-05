@@ -40,7 +40,10 @@ select:disabled {
 }
 
 /* Tautan lompat: hanya terlihat saat difokus keyboard, tapi ukurannya tetap
-   target 44px supaya tidak berubah bentuk saat muncul. */
+   target 44px supaya tidak berubah bentuk saat muncul.
+   Warnanya ditulis eksplisit: latar tautan ini navy, sedangkan warna teks
+   halaman turunan `body` sudah navy sejak latar halaman jadi terang, jadi
+   tanpa `color` di sini teksnya invisible saat difokus. */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -52,20 +55,25 @@ select:disabled {
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
   font-size: 0.75rem;
+  color: #f8fafc;
 }
 
 .skip-link:focus {
   left: 1rem;
   background: #07143f;
+  color: #f8fafc;
   border: 2px solid #fab440;
 }
 
-/* Judul bagian: label kecil dengan garis pemisah, tanpa penanda dekoratif.
-   Emas hanya dipakai untuk angka uang, jadi judul tetap gading. */
+/* Judul bagian: garis pemisah, tanpa penanda dekoratif.
+   Garisnya `currentColor` dengan opacity rendah, jadi satu aturan ini ikut
+   berubah saat `.zona-terang` (latar putih) aktif: navy di atas putih,
+   ivory di atas navy. Emas hanya dipakai untuk angka uang. */
 .rule-title {
   display: block;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid #22376f;
+  border-bottom: 1px solid currentColor;
+  border-bottom-color: color-mix(in srgb, currentColor 22%, transparent);
   font-size: 0.75rem;
   font-weight: 600;
   color: #f8fafc;
@@ -79,7 +87,113 @@ select:disabled {
   justify-content: space-between;
   gap: 0.75rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid #22376f;
+  border-bottom: 1px solid currentColor;
+  border-bottom-color: color-mix(in srgb, currentColor 22%, transparent);
+}
+
+/* Dua zona warna.
+   Halaman memakai latar terang; setiap kartu `bg-surface` adalah pulau gelap
+   yang menetapkan warnanya sendiri, jadi isi kartu tidak ikut berubah.
+   Alasannya: di ponsel, latar gelap penuh membuat layar terasa seperti lubang,
+   sedangkan angka uang tetap paling terbaca di kartu gelap tempat emas lolos
+   kontras (emas di atas putih cuma 1,8:1).
+   Latar terang dipasang di `html`, bukan `body`: kalau hanya body, area kosong
+   di bawah konten yang pendek ikut putih tapi area kontennya tidak, dan tampak
+   seperti dua kotak berbeda. */
+html {
+  background: #f4f6fa;
+}
+
+body {
+  background: transparent;
+  color: #07143f;
+}
+
+/* Isi halaman: teks utama navy. Judul bagian ikut gelap karena garisnya
+   memakai currentColor. */
+.zona-terang .rule-title,
+.zona-terang .rule-bar {
+  color: #07143f;
+}
+
+/* Teks gading yang duduk langsung di latar putih harus jadi navy. */
+.zona-terang .text-ivory {
+  color: #07143f;
+}
+
+/* #A8B2C4 hanya 2,1:1 di atas putih, jadi versi halaman digelapkan. */
+.zona-terang .text-muted {
+  color: #5b6b85;
+}
+
+/* #FF6B85 hanya 2,7:1 di atas putih, jadi versi halaman digelapkan. */
+.zona-terang .text-danger {
+  color: #c0243c;
+}
+
+/* Nominal uang dan nominal bertanda di atas latar terang.
+   Emas #FAB440 cuma 1,66:1 di sini, dan #8E8AD9 (irislight) cuma 2,86:1,
+   jadi keduanya digelapkan sampai lolos 4,5:1. Di dalam kartu gelap
+   warnanya dikembalikan oleh blok `.bg-surface` di bawah. */
+.zona-terang .text-gold {
+  color: #8a5600;
+}
+
+.zona-terang .text-irislight {
+  color: #4e47c6;
+}
+
+/* Kartu gelap: menetapkan ulang warnanya supaya aturan zona terang di atas
+   tidak merembes ke isi kartu. Urutan penting, aturan ini harus sesudahnya.
+   Blok gelap lain (header, nav, dialog) mengandalkan `.bg-navy` dan `.bg-surface`
+   di sini, jadi satu tempat ini yang menentukan warna teksnya. */
+.bg-surface,
+.bg-navy {
+  color: #f8fafc;
+}
+
+.bg-surface .text-ivory,
+.bg-navy .text-ivory {
+  color: #f8fafc;
+}
+
+.bg-surface .text-muted,
+.bg-navy .text-muted {
+  color: #a8b2c4;
+}
+
+.bg-surface .text-danger,
+.bg-navy .text-danger {
+  color: #ff6b85;
+}
+
+.bg-surface .text-gold,
+.bg-navy .text-gold {
+  color: #fab440;
+}
+
+.bg-surface .text-irislight,
+.bg-navy .text-irislight {
+  color: #8e8ad9;
+}
+
+/* Kotak putus-putus untuk keadaan kosong: di latar putih perlu isi sendiri
+   supaya bentuknya tetap terbaca sebagai wadah. */
+.zona-terang .border-dashed {
+  background: #ffffff;
+  border-color: #c7d1e4;
+}
+
+/* Tombol emas di atas latar terang: isiannya hanya 1,66:1 terhadap halaman,
+   jadi batas tombolnya ditandai garis tipis supaya bentuknya tetap terbaca
+   sebagai kontrol (WCAG 1.4.11 minta 3:1 untuk batas kontrol). */
+.zona-terang .bg-gold {
+  box-shadow: inset 0 0 0 1px rgba(7, 20, 63, 0.22);
+}
+
+/* Garis merah tombol hapus di atas latar putih: versi aslinya terlalu pucat. */
+.zona-terang .border-danger {
+  border-color: #c0243c;
 }
 
 /* Satu kelas untuk semua kolom isian, supaya bentuknya tidak menyebar */
